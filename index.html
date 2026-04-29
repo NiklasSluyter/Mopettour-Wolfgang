@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏍️ 14-Tage Motorradtour – Jüchen bis Ostsee</title>
+<style>
+@font-face {
+  font-family: 'BebasNeue';
+  src: url('https://fonts.gstatic.com/s/bebasneue/v14/JTUSjIg69CK48gW7PXoo9Wdhyzbi.woff2') format('woff2');
+  font-display: swap;
+}
+/* Fallback falls offline: nutze Impact */
+:root {
+  --asphalt: #1a1a1f;
+  --dark: #111115;
+  --orange: #f4600c;
+  --gold: #e8a020;
+  --cream: #f0ead8;
+  --muted: #8a8a99;
+  --card: #22222a;
+  --border: #33333d;
+  --green: #2ecc71;
+  --blue: #3498db;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--dark);
+  color: var(--cream);
+  font-family: 'Barlow', 'Segoe UI', Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+}
+h1, .day-badge, .etappe-title, .hinweis-card h3, .gpx-section h2, .stat-val {
+  font-family: 'BebasNeue', Impact, 'Arial Narrow', Arial, sans-serif;
+}
+.hero {
+  background: linear-gradient(135deg, #0a0a0e 0%, #1a0a02 40%, #0d0d12 100%);
+  border-bottom: 3px solid var(--orange);
+  padding: 48px 24px 36px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '🏍️';
+  position: absolute;
+  font-size: 220px;
+  opacity: 0.04;
+  top: -30px; left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.hero h1 {
+  font-size: clamp(34px, 6vw, 68px);
+  letter-spacing: 3px;
+  background: linear-gradient(90deg, var(--orange), var(--gold), var(--cream));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.hero-sub {
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+.stats-bar {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.stat {
+  background: rgba(244,96,12,0.12);
+  border: 1px solid rgba(244,96,12,0.3);
+  border-radius: 8px;
+  padding: 10px 18px;
+  text-align: center;
+}
+.stat-val {
+  font-size: 26px;
+  color: var(--orange);
+  display: block;
+  letter-spacing: 1px;
+}
+.stat-lbl {
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.tabs {
+  background: var(--asphalt);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  padding: 14px 20px;
+  cursor: pointer;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  user-select: none;
+}
+.tab:hover { color: var(--cream); }
+.tab.active { color: var(--orange); border-bottom-color: var(--orange); }
+.content { max-width: 1000px; margin: 0 auto; padding: 24px 16px 60px; }
+.section { display: none; }
+.section.active { display: block; }
+.etappe {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 16px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.etappe:hover { border-color: rgba(244,96,12,0.5); }
+.etappe-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.day-badge {
+  background: var(--orange);
+  color: white;
+  font-size: 20px;
+  min-width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 1px;
+  flex-shrink: 0;
+}
+.etappe-meta { flex: 1; min-width: 0; }
+.etappe-title { font-size: 18px; letter-spacing: 1px; color: var(--cream); }
+.etappe-info { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.etappe-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 5px; }
+.tag {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 20px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.tag-km { background: rgba(232,160,32,0.15); color: var(--gold); border: 1px solid rgba(232,160,32,0.3); }
+.tag-land { background: rgba(52,152,219,0.15); color: var(--blue); border: 1px solid rgba(52,152,219,0.3); }
+.tag-typ { background: rgba(46,204,113,0.15); color: #2ecc71; border: 1px solid rgba(46,204,113,0.3); }
+.chevron {
+  color: var(--muted);
+  font-size: 20px;
+  transition: transform 0.25s;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.etappe.open .chevron { transform: rotate(90deg); }
+.etappe-body {
+  display: none;
+  padding: 16px 18px 20px;
+  border-top: 1px solid var(--border);
+}
+.etappe.open .etappe-body { display: block; }
+.route-box {
+  background: rgba(244,96,12,0.06);
+  border: 1px solid rgba(244,96,12,0.2);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--gold);
+}
+.route-box strong { color: var(--orange); }
+.highlight-box {
+  background: rgba(232,160,32,0.07);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 8px 8px 0;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: #d4c89a;
+}
+.highlight-box strong { color: var(--gold); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+@media(max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
+.info-box {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.info-box h4 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--orange);
+  margin-bottom: 8px;
+}
+.info-box p, .info-box li { font-size: 13px; color: #c8c4b8; line-height: 1.5; }
+.info-box ul { padding-left: 16px; }
+.info-box li { margin-bottom: 3px; }
+.tank-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.tank-item {
+  background: rgba(46,204,113,0.1);
+  border: 1px solid rgba(46,204,113,0.25);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 11px;
+  color: #2ecc71;
+}
+.pension-card {
+  background: rgba(52,152,219,0.07);
+  border: 1px solid rgba(52,152,219,0.25);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-top: 12px;
+}
+.pension-card h4 { color: var(--blue); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 7px; }
+.pension-card p { font-size: 13px; color: #b8cdd8; line-height: 1.5; }
+.pension-card .price { color: var(--gold); font-weight: 700; }
+.hinweise-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+.hinweis-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+}
+.hinweis-card h3 {
+  font-size: 17px;
+  letter-spacing: 1px;
+  color: var(--orange);
+  margin-bottom: 10px;
+}
+.hinweis-card ul { padding-left: 16px; }
+.hinweis-card li { font-size: 13px; color: #c8c4b8; margin-bottom: 5px; line-height: 1.5; }
+.gpx-section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+.gpx-section h2 { font-size: 26px; color: var(--orange); margin-bottom: 8px; letter-spacing: 1px; }
+.gpx-section p { color: var(--muted); font-size: 14px; margin-bottom: 20px; line-height: 1.6; }
+.btn {
+  display: inline-block;
+  padding: 13px 28px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s;
+  border: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-orange { background: var(--orange); color: white; }
+.btn-orange:hover, .btn-orange:active { background: #d85208; }
+.btn-ghost {
+  background: transparent;
+  color: var(--orange);
+  border: 2px solid var(--orange);
+  margin-left: 10px;
+  margin-top: 8px;
+}
+.btn-ghost:hover, .btn-ghost:active { background: var(--orange); color: white; }
+.calimoto-tip {
+  display: none;
+  margin-top: 18px;
+  padding: 16px;
+  background: rgba(255,255,255,0.04);
+  border-radius: 8px;
+  font-size: 13px;
+  color: #c8c4b8;
+  text-align: left;
+  line-height: 1.6;
+}
+.calimoto-tip strong { color: var(--orange); }
+.overview-route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 14px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 18px;
+  font-size: 12px;
+}
+.ort { color: var(--cream); font-weight: 700; }
+.arrow { color: var(--orange); }
+.waypoints-list li { font-size: 13px; color: #c8c4b8; margin-bottom: 4px; }
+footer {
+  text-align: center;
+  padding: 22px;
+  color: var(--muted);
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>14-Tage Motorradtour</h1>
+  <div class="hero-sub">Jüchen (NRW) · Koblenz · Mannheim · Nürnberg · Tschechien · Polen · Ostseeküste · Heimkehr</div>
+  <div class="stats-bar">
+    <div class="stat"><span class="stat-val">14</span><span class="stat-lbl">Tage</span></div>
+    <div class="stat"><span class="stat-val">~3.200</span><span class="stat-lbl">Kilometer</span></div>
+    <div class="stat"><span class="stat-val">5</span><span class="stat-lbl">Länder</span></div>
+    <div class="stat"><span class="stat-val">2</span><span class="stat-lbl">Personen</span></div>
+    <div class="stat"><span class="stat-val">max 300</span><span class="stat-lbl">km/Tag</span></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('etappen',this)">🗓️ Etappen</div>
+  <div class="tab" onclick="showTab('hinweise',this)">💡 Tipps & Infos</div>
+  <div class="tab" onclick="showTab('gpx',this)">📍 GPX Download</div>
+</div>
+
+<!-- ETAPPEN -->
+<div id="etappen" class="section active content">
+
+<div class="overview-route">
+  <span class="ort">Jüchen</span><span class="arrow">›</span>
+  <span class="ort">Koblenz</span><span class="arrow">›</span>
+  <span class="ort">Heidelberg</span><span class="arrow">›</span>
+  <span class="ort">Nürnberg</span><span class="arrow">›</span>
+  <span class="ort">Pilsen 🇨🇿</span><span class="arrow">›</span>
+  <span class="ort">Brünn</span><span class="arrow">›</span>
+  <span class="ort">Krakau 🇵🇱</span><span class="arrow">›</span>
+  <span class="ort">Danzig</span><span class="arrow">›</span>
+  <span class="ort">Kolberg</span><span class="arrow">›</span>
+  <span class="ort">Stettin</span><span class="arrow">›</span>
+  <span class="ort">Berlin 🇩🇪</span><span class="arrow">›</span>
+  <span class="ort">Hannover</span><span class="arrow">›</span>
+  <span class="ort">Bielefeld</span><span class="arrow">›</span>
+  <span class="ort">Jüchen 🏠</span>
+</div>
+
+<!-- TAG 1 -->
+<div class="etappe">
+  <div class="etappe-header" onclick="toggleEtappe(this)">
+    <div class="day-badge">T1</div>
+    <div class="etappe-meta">
+      <div class="etappe-title">Jüchen → Koblenz</div>
+      <div class="etappe-info">Ahrtal · Nürburgring · Burg Eltz · Mosel</div>
+      <div class="etappe-tags">
+        <span class="tag tag-km">ca. 210 km</span>
+        <span class="tag tag-land">🇩🇪 Deutschland</span>
+        <span class="tag tag-typ">⛰️ Eifel / Ahrtal</span>
+      </div>
+    </div>
+    <div class="chevron">›</div>
+  </div>
+  <div class="etappe-body">
+    <div class="route-box"><strong>Route:</strong> Jüchen → Zülpich → Altenahr (Ahrtal!) → Adenau/Nürburgring → B258 → Mayen → Münstermaifeld → Burg Eltz → Cochem → Koblenz</div>
+    <div class="highlight-box">🏎️ <strong>Geheimtipp:</strong> Die B258 zwischen Adenau und Mayen ist für Motorradfahrer ein Genuss – kaum Verkehr, geschwungene Kurven durch den Eifelwald. Burg Eltz liegt abseits – unbedingt den Waldweg bis zum Parkplatz nutzen und 1 Std. einplanen!</div>
+    <div class="grid2">
+      <div class="info-box">
+        <h4>🏰 Sehenswürdigkeiten</h4>
+        <ul>
+          <li><strong>Nürburgring</strong> – kurzer Stopp, Museum</li>
+          <li><strong>Burg Eltz</strong> – eine der schönsten Burgen Deutschlands, nie zerstört</li>
+          <li><strong>Reichsburg Cochem</strong> – über der Mosel</li>
+          <li><strong>Deutsches Eck Koblenz</strong> – Rhein trifft Mosel</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <h4>⛽ Tankstopps</h4>
+        <div class="tank-list">
+          <span class="tank-item">Jüchen (volltanken!)</span>
+          <span class="tank-item">Adenau (~70 km)</span>
+          <span class="tank-item">Cochem (~160 km)</span>
+        </div>
+        <br><h4>⏱️ Fahrzeit</h4>
+        <p>ca. 4–5 Std. reine Fahrt, mit Stops ~7 Std.</p>
+      </div>
+    </div>
+    <div class="pension-card">
+      <h4>🛏️ Übernachtung – Koblenz</h4>
+      <p><strong>Pension Weinhaus Hübel</strong> oder <strong>Gästehaus am Deutschen Eck</strong><br>
+      Preis ca. <span class="price">70–100€</span> für 2 Pers. inkl. Frühstück · Motorrad-Stellplatz im Hof<br>
+      Abendessen: <strong>Trattoria Il Muro</strong> (Italienisch, Moselbrücke) oder <strong>Restaurant Mutter Theres</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- TAG 2 -->
+<div class="etappe">
+  <div class="etappe-header" onclick="toggleEtappe(this)">
+    <div class="day-badge">T2</div>
+    <div class="etappe-meta">
+      <div class="etappe-title">Koblenz → Heidelberg</div>
+      <div class="etappe-info">Nahe · Pfälzer Wald · Burg Trifels · Weinstraße</div>
+      <div class="etappe-tags">
+        <span class="tag tag-km">ca. 240 km</span>
+        <span class="tag tag-land">🇩🇪 Deutschland</span>
+        <span class="tag tag-typ">🍷 Pfalz</span>
+      </div>
+    </div>
+    <div class="chevron">›</div>
+  </div>
+  <div class="etappe-body">
+    <div class="route-box"><strong>Route:</strong> Koblenz → B49 Nahe entlang → Bad Kreuznach → Meisenheim (Glan-Tal) → Pfälzer Wald → Annweiler/Burg Trifels → Neustadt a.d. Weinstraße → Deutsche Weinstraße → Heidelberg</div>
+    <div class="highlight-box">🍷 <strong>Insidertipp:</strong> Strecken im Pfälzer Wald entlang von Glan und Lauter sind unter Motorradfahrern ein echter Geheimtipp – kaum Touristen, geschwungene Landstraßen, herrliche Waldkulissen. Die Deutsche Weinstraße ist zum Cruisen ideal!</div>
+    <div class="grid2">
+      <div class="info-box">
+        <h4>🏰 Sehenswürdigkeiten</h4>
+        <ul>
+          <li><strong>Burg Trifels</strong> – Richard Löwenherz war hier gefangen</li>
+          <li><strong>Schloss Heidelberg</strong> – Abendbesichtigung!</li>
+          <li><strong>Klosterruine Limburg</strong> bei Bad Dürkheim</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <h4>⛽ Tankstopps</h4>
+        <div class="tank-list">
+          <span class="tank-item">Koblenz Start</span>
+          <span class="tank-item">Bad Kreuznach (~70 km)</span>
+          <span class="tank-item">Annweiler (~160 km)</span>
+        </div>
+      </div>
+    </div>
+    <div class="pension-card">
+      <h4>🛏️ Übernachtung – Heidelberg</h4>
+      <p><strong>Pension Jeske</strong> oder <strong>Hotel Heidelberger Hof</strong><br>
+      Preis ca. <span class="price">80–110€</span> · Frühstück · Tiefgarage für Motorräder<br>
+      Abendessen: <strong>Trattoria da Baffo</strong> (Italienisch, Altstadt) oder <strong>Restaurant Vetter</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- TAG 3 -->
+<div class="etappe">
+  <div class="etappe-header" onclick="toggleEtappe(this)">
+    <div class="day-badge">T3</div>
+    <div class="etappe-meta">
+      <div class="etappe-title">Heidelberg → Nürnberg</div>
+      <div class="etappe-info">Odenwald · Rothenburg ob der Tauber · Dinkelsbühl</div>
+      <div class="etappe-tags">
+        <span class="tag tag-km">ca. 250 km</span>
+        <span class="tag tag-land">🇩🇪 Deutschland</span>
+        <span class="tag tag-typ">🏰 Romantische Straße</span>
+      </div>
+    </div>
+    <div class="chevron">›</div>
+  </div>
+  <div class="etappe-body">
+    <div class="route-box"><strong>Route:</strong> Heidelberg → B37 Odenwald → Mosbach → Tauberbischofsheim → Rothenburg ob der Tauber → B25 Romantische Straße → Dinkelsbühl → Ansbach → Nürnberg</div>
+    <div class="highlight-box">🏰 <strong>Pflichtbesuch:</strong> Rothenburg ob der Tauber ist die am besten erhaltene mittelalterliche Stadt Deutschlands – früh ankommen (vor 10 Uhr)! Dinkelsbühl ist ähnlich schön und ruhiger.</div>
+    <div class="grid2">
+      <div class="info-box">
+        <h4>🏰 Sehenswürdigkeiten</h4>
+        <ul>
+          <li><strong>Rothenburg ob der Tauber</strong> – Stadtmauer, Rathaus</li>
+          <li><strong>Dinkelsbühl</strong> – fast autofrei, traumhaft</li>
+          <li><strong>Nürnberger Burg</strong> – Abendbesichtigung</li>
+          <li><strong>Albrecht-Dürer-Haus</strong> Nürnberg</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <h4>⛽ Tankstopps</h4>
+        <div class="tank-list">
+          <span class="tank-item">Heidelberg Start</span>
+          <span class="tank-item">Mosbach (~60 km)</span>
+          <span class="tank-item">Rothenburg (~160 km)</span>
+          <span class="tank-item">Ansbach (~220 km)</span>
+        </div>
+      </div>
+    </div>
+    <div class="pension-card">
+      <h4>🛏️ Übernachtung – Nürnberg</h4>
+      <p><strong>Hotel Agneshof</strong> oder <strong>Pension am Stadtpark</strong><br>
+      Preis ca. <span class="price">85–120€</span> · Frühstücksbuffet · Motorrad-Tiefgarage<br>
+      Abendessen: <strong>Ristorante Toscanini</strong> (Kaiserburg-nah) oder Nürnberger Rostbratwurst am Hauptmarkt</p>
+    </div>
+  </div>
+</div>
+
+<!-- TAG 4 -->
+<div class="etappe">
+  <div class="etappe-header" onclick="toggleEtappe(this)">
+    <div class="day-badge">T4</div>
+    <div class="etappe-meta">
+      <div class="etappe-title">Nürnberg → Pilsen 🇨🇿</div>
+      <div class="etappe-info">Fränkische Schweiz · Oberpfalz · Brauerei Pilsner Urquell</div>
+      <div class="etappe-tags">
+        <span class="tag tag-km">ca. 220 km</span>
+        <span class="tag tag-land">🇩🇪→🇨🇿</span>
+        <span class="tag tag-typ">⛰️ Fränk. Schweiz</span>
+      </div>
+    </div>
+    <div class="chevron">›</div>
+  </div>
+  <div class="etappe-body">
+    <div class="route-box"><strong>Route:</strong> Nürnberg → Hersbruck → Pegnitztal → Pottenstein (Fränkische Schweiz!) → Bayreuth → Weiden i.d. OPf. → Bärnau (Grenze) → Stříbro → Pilsen</div>
+    <div class="highlight-box">⛰️ <strong>Geheimtipp:</strong> Die Fränkische Schweiz rund um Pottenstein – enge Täler, Spitzkehren, Felsdurchbrüche. Teufelshöhle Pottenstein besichtigen (30 Min.). In Pilsen: <strong>Brauerei Pilsner Urquell</strong> – Führungen täglich, absolut empfehlenswert! Kraftstoff in CZ deutlich günstiger.</div>
+    <div class="grid2">
+      <div class="info-box">
+        <h4>🏰 Sehenswürdigkeiten</h4>
+        <ul>
+          <li><strong>Teufelshöhle Pottenstein</strong></li>
+          <li><strong>Burg Pottenstein</strong></li>
+          <li><strong>Brauerei Pilsner Urquell</strong></li>
+          <li><strong>Altmarkt Pilsen</strong> – St.-Bartholomäus-Kathedrale</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <h4>⛽ Tankstopps</h4>
+        <div class="tank-list">
+          <span class="tank-item">Nürnberg Start</span>
+          <span class="tank-item">Bayreuth (~80 km)</span>
+          <span class="tank-item">Weiden (~140 km)</span>
+          <span class="tank-item">Pilsen CZ (günstig!)</span>
+        </div>
+      </div>
+    </div>
+    <div class="pension-card">
+      <h4>🛏️ Übernachtung – Pilsen</h4>
+      <p><strong>Pension U Branky</strong> oder <strong>Hotel Slavia</strong> (Altstadt-nah)<br>
+      Preis ca. <span class="price">50–75€</span> · Frühstück · Motorrad Innenhof<br>
+      Abendessen: <strong>Restaurant Gondola</strong> (Italienisch) oder <strong>Pivovar Purkmistr</strong> (Hausbrauerei)</p>
+    </div>
+  </div>
+</div>
+
+<!-- TAG 5 -->
+<div class="etappe">
+  <div class="etappe-header" onclick="toggleEtappe(this)">
+    <div class="day-badge">T5</div>
+    <div class="etappe-meta">
+      <div class="etappe-title">Pilsen → Brünn</div>
+      <div class="etappe-info">Südböhmen · Telč (UNESCO) · Mähren</div>
+      <div class="etappe-tags">
+        <span class="tag tag-km">ca. 270 km</span>
+        <span class="tag tag-land">🇨🇿 Tschechien</span>
+        <span class="tag tag-typ">🏘️ Böhmen/Mähren</span>
+      </div>
+    </div>
+    <div class="chevron">›</div>
+  </div>
+  <div class="etappe-body">
+    <div class="route-box"><strong>Route:</strong> Pilsen → Písek (Otava-Flusstal) → Strakonice → Prachatice → Telč → Jihlava → Brünn</div>
+    <div class="highlight-box">🏘️ <strong>Geheimtipp:</strong> <strong>Telč</strong> ist eines der besterhaltenen mittelalterlichen Stadtensemble Europas – UNESCO Weltkulturerbe, kaum bekannt unter deutschen Touristen. Der Renaissance-Marktplatz ist atemberaubend! 1 Std. einplanen.</div>
+    <div class="grid2">
+      <div class="info-box">
+        <h4>🏰 Sehenswürdigkeiten</h4>
+        <ul>
+          <li><strong>Schloss Hluboká</strong> (Abstecher möglich)</li>
+          <li><strong>Telč</strong> – UNESCO Renaissanceplatz</li>
+          <li><strong>Spielberg-Festung Brünn</strong></li>
+          <li><strong>Villa Tugendhat</strong> (Mies van der Rohe)</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <h4>⛽ Tankstopps</h4>
+        <div class="tank-list">
+          <span class="tank-item">Pilsen Start</span>
+          <span class="tank-item">Písek (~80 km)</span>
+          <span class="tank-item">Jihlava (~190 km)</span>
+        </div>
+      </div>
+    </div>
+    <div class="pension-card">
+      <h4>🛏️ Übernachtung – Brünn</h4>
+      <p><strong>Hotel Grandezza</strong> oder <strong>Pension Dobrý Den</strong><br>
+      Preis ca. <span class="price">55–85€</span> · Frühstück · Motorrad-Garage/Hof<br>
+      Abendessen: <strong>Ristorante Venezia</strong> (Italienisch) oder <strong>Pivnice Kozel</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- TAG 6 -->
+<div class="etappe">
+  <div class="etappe-header" onclick="toggleEtappe(this)">
+    <div class="day-badge">T6</div>
+    <div class="etappe-meta">
+      <div class="etappe-title">Brünn → Krakau 🇵🇱</div>
+      <div class="etappe-info">Beskiden · Soláň-Pass · Grenze Polen</div>
+      <div class="etappe-tags">
+        <span class="tag tag-km">ca. 290 km</span>
+        <span class="tag tag-land">🇨🇿→🇵🇱</span>
+        <span class="tag tag-typ">⛰️ Beskiden</span>
+      </div>
+    </div>
+    <div class="chevron">›</div>
+  </div>
+  <div class="etappe-body">
+    <div class="route-box"><strong>Route:</strong> Brünn → Vsetín → Rožnov pod Radhoštěm (Freilichtmuseum!) → Soláň-Bergpass → Cieszyn (Grenze PL) → Bielsko-Biała → Wadowice → Krakau</div>
+    <div class="highlight-box">⛰️ <strong>Highlight:</strong> Der <strong>Soláň-Pass</strong> durch die Beskiden – geschwungene Bergstraßen, Almlandschaft, kaum Verkehr. Freilichtmuseum Rožnov zeigt Walachische Holzarchitektur. Optional: Gedenkstätte <strong>Auschwitz-Birkenau</strong> bei Oświęcim (~2–3 Std.).</div>
+    <div class="grid2">
+      <div class="info-box">
+        <h4>🏰 Sehenswürdigkeiten</h4>
+        <ul>
+          <li><strong>Freilichtmuseum Rožnov</strong></li>
+          <li><strong>Soláň-Bergpass</strong> – Panoramastraße</li>
+          <li><strong>Gedenkstätte Auschwitz</strong> (optional)</li>
+          <li><strong>Wawel-Schloss Krakau</strong> abends</li>
+          <li><strong>Marktplatz Krakau</strong> – größter Mittelalterplatz Europas</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <h4>⛽ Tankstopps</h4>
+        <div class="tank-list">
+          <span class="tank-item">Brünn Start</span>
+          <span class="tank-item">Vsetín (~120 km)</span>
+          <span class="tank-item">Cieszyn/Grenze</span>
+          <span class="tank-item">Bielsko-Biała (PL)</span>
+        </div>
+        <p style="font-size:11px;color:var(--gold);margin-top:6px">💡 Polen: Złoty (PLN) mitnehmen – 1€ ≈ 4,25 PLN</p>
+      </div>
+    </div>
+    <div class="pension-card">
+      <h4>🛏️ Übernachtung – Krakau</h4>
+      <p><strong>Pension Kazimierz</strong> oder <strong>Hostel Flamingo</strong><br>
+      Preis ca. <span class="price">60–90€</span> · Frühstück · gesicherter Motorrad-Hof<br>
+      Abendessen: <strong>Il Calzone</strong> (Italienisch, Kazimierz) oder <strong>Restauracja Miód Malina</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- TAG 7 -->
+<div class="etappe">
+  <div class="etappe-header" onclick="toggleEtappe(this)">
+    <div class="day-badge">T7</div>
+    <div class="etappe-meta">
+      <div class="etappe-title">Krakau → Danzig (via Toruń + Marienburg)</div>
+      <div class="etappe-info">Toruń (UNESCO) · Marienburg · Danziger Bucht</div>
+      <div class="etappe-tags">
+        <span class="tag tag-km">2 × ~290 km (Zwischenstopp empf.)</span>
+        <span class="tag tag-land">🇵🇱 Polen</span>
+        <span class="tag tag-typ">🏰 Marienburg</span>
+      </div>
+    </div>
+    <div class="chevron">›</div>
+  </div>
+  <div class="etappe-body">
+    <div class="route-box"><strong>Empfohlen: 2 Tage aufteilen!</strong> Tag 7a: Krakau → Landstraßen → Toruń (~300 km) · Tag 7b: Toruń → Marienburg → Danzig (~240 km)<br><strong>Route:</strong> Krakau → Łódź (Landstraße!) → Toruń (Altstadt!) → Grudziądz → Marienburg (Malbork) → Danzig</div>
+    <div class="highlight-box">🏰 <strong>Absolute Pflichtbesichtigung:</strong> Die <strong>Marienburg (Zamek Malbork)</strong> ist die größte Backsteinburg Europas – UNESCO Weltkulturerbe, 2,5 Std. Führung einplanen. <strong>Toruń</strong> (Geburtsstadt Kopernikus) hat einen der schönsten gotischen Marktplätze Polens.</div>
+    <div class="grid2">
+      <div class="info-box">
+        <h4>🏰 Sehenswürdigkeiten</h4>
+        <ul>
+          <li><strong>Toruń</strong> – UNESCO Altstadt, Kopernikushaus</li>
+          <li><strong>Marienburg</strong> – größte Backsteinburg Europas</li>
+          <li><strong>Danzig Altstadt</strong> – Lange Gasse, Krantor</li>
+          <li><strong>Neptunbrunnen Danzig</strong></li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <h4>⛽ Tankstopps</h4>
+        <div class="tank-list">
+          <span class="tank-item">Krakau Start</span>
+          <span class="tank-item">Łódź (~200 km)</span>
+          <span class="tank-item">Toruń (~300 km)</span>
+          <span class="tank-item">Marienburg (~500 km)</span>
+        </div>
+      </div>
+    </div>
+    <div class="pension-card">
+      <h4>🛏️ Übernachtung – Danzig</h4>
+      <p><strong>Dom Muzyka</strong> oder <strong>Pension Bonum</strong> (Altstadt-nah)<br>
+      Preis ca. <span class="price">65–100€</span> · Frühstück · bewachter Motorrad-Hof<br>
+      Abendessen: Restaurants entlang der <strong>Mottlau</strong> – Fisch direkt am Wasser</p>
+    </div>
+  </div>
+</div>
+
+<!-- TAG 8 -->
+<div class="etappe">
+  <div class="etappe-header" onclick="toggleEtappe(this)">
+    <div class="day-badge">T8</div>
+    <div class="etappe-meta">
+      <div class="etappe-title">Ruhetag Danzig / Kaschubische Schweiz</div>
+      <div class="etappe-info">Sopot · Gdynia · Bernsteinküste · Entspannung</div>
+      <div class="etappe-tags">
+        <span class="tag tag-km">optional 80–100 km</span>
+        <span class="tag tag-land">🇵🇱 Polen</span>
+        <span class="tag tag-typ">🌊 Ruhetag</span>
+      </div>
+    </div>
+    <div class="chevron">›</div>
+  </div>
+  <div class="etappe-body">
+    <div class="highlight-box">🌊 <strong>Genießtag!</strong> Heute keine langen Strecken. Danziger Altstadt zu Fuß erkunden oder optionaler Tagesausflug zur <strong>Kaschubischen Schweiz</strong> – hügelige Seenlandschaft, perfekt für kurze Motorradrunden auf Waldstraßen.</div>
+    <div class="grid2">
+      <div class="info-box">
+        <h4>🏖️ Ausflugsmöglichkeiten</h4>
+        <ul>
+          <li><strong>Sopot</strong> – längster Holzsteg der Ostsee</li>
+          <li><strong>Gdynia</strong> – Museumsschiff Błyskawica</li>
+          <li><strong>Westerplatte</strong> – Gedenkstätte</li>
+          <li><strong>Kaschubische Schweiz</strong> – Motorradrunde ~100 km</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <h4>🍽️ Empfehlungen Danzig</h4>
+        <ul>
+          <li>Frühstück: <strong>Cafe Kamienica</strong> (Altstadt)</li>
+          <li>Mittag: <strong>Baryleczka</strong> (polnisch, günstig)</li>
+          <li>Abend: <strong>Targ Rybny</strong> (Fisch am Alten Markt)</li>
+          <li>Bernstein-Shopping Lange Gasse</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pension-card">
+      <h4>🛏️ 2. Nacht Danzig</h4>
+      <p>Gleiche Pension wie Tag 7 – 2 Nächte buchen spart Gepäck-Umziehen. Motorrad kann gesichert stehen bleiben.</p>
+    </div>
+  </div>
+</div>
+
+<!-- TAG 9 -->
+<div class="etappe">
+  <div class="etappe-header" onclick="toggleEtappe(this)">
+    <div class="day-badge">T9</div>
+    <div class="etappe-meta">
+      <div class="etappe-title">Danzig → Kolberg (Kołobrzeg)</div>
+      <div class="etappe-info">Leba-Dünen · Nationalpark · Pommernküste</div>
+      <div class="etappe-tags">
+        <span class="tag tag-km">ca. 220 km</span>
+        <span class="tag tag-land">🇵🇱 Polen</span>
+        <span class="tag tag-typ">🌊 Ostseeküste</span>
+      </div>
+    </div>
+    <div class="chevron">›</div>
+  </div>
+  <div class="etappe-body">
+    <div class="route-box"><strong>Route:</strong> Danzig → Küstenstraße → Łeba (Wanderdünen!) → Ustka → Rowy → Sławno → Kolberg (Kołobrzeg). Immer wieder: Abstecher auf kleine Wege direkt ans Meer!</div>
+    <div class="highlight-box">🌊 <strong>Biker-Tipp:</strong> Nicht die Schnellstraße nehmen! Kleine Parallelstraßen entlang der Küste fahren – oft 50m vom Strand, traumhaft ruhig. <strong>Leba</strong> und die Wanderdünen im Słowiński-Nationalpark sind ein Naturwunder (Wanderung ~1 Std.).</div>
+    <div class="grid2">
+      <div class="info-box">
+        <h4>🌊 Highlights</h4>
+        <ul>
+          <li><strong>Wanderdünen Leba</strong> – Nationalpark Słowiński</li>
+          <li><strong>Leuchtturm Łeba</strong></li>
+          <li><strong>Ustka</strong> – hübscher Fischerhafen</li>
+          <li><strong>Kolberg</strong> – Kurort, Leuchtturm, Kathedrale</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <h4>⛽ Tankstopps</h4>
+        <div class="tank-list">
+          <span class="tank-item">Danzig Start</span>
+          <span class="tank-item">Łeba (~120 km)</span>
+          <span class="tank-item">Ustka (~180 km)</span>
+        </div>
+      </div>
+    </div>
+    <div class="pension-card">
+      <h4>🛏️ Übernachtung – Kolberg</h4>
+      <p><strong>Pension Arka</strong> oder <strong>Hotel Solny</strong> (Strandnähe)<br>
+      Preis ca. <span class="price">55–80€</span> · Frühstück · abgeschlossener Motorradhof<br>
+      Abendessen: <strong>Rybak</strong> (Fischrestaurant am Hafen) oder Griechisch am Kurpark</p>
+    </div>
+  </div>
+</div>
+
+<!-- TAG 10 -->
+<div class="etappe">
+  <div class="etappe-header" onclick="toggleEtappe(this)">
+    <div class="day-badge">T10</div>
+    <div class="etappe-meta">
+      <div class="etappe-title">Kolberg → Stettin</div>
+      <div class="etappe-info">Kamień Pomorski · Swinemünde · Oder</div>
+      <div class="etappe-tags">
+        <span class="tag tag-km">ca. 200 km</span>
+        <span class="tag tag-land">🇵🇱→🇩🇪</span>
+        <span class="tag tag-typ">🌊 Ostsee/Oder</span>
+      </div>
+    </div>
+    <div class="chevron">›</div>
+  </div>
+  <div class="etappe-body">
+    <div class="route-box"><strong>Route:</strong> Kolberg → Kamień Pomorski (Dom!) → Trzebiatów → Gryfice → Świnoujście (Swinemünde) → Grenze DE → Anklam → Stettin</div>
+    <div class="highlight-box">🎵 <strong>Geheimtipp:</strong> Der Dom zu <strong>Kamień Pomorski</strong> beherbergt eine der berühmtesten Barockorgeln Polens. In Stettin: Pommersches Herzogsschloss und Hakenterrasse mit Oderblick nicht verpassen.</div>
+    <div class="grid2">
+      <div class="info-box">
+        <h4>🏰 Sehenswürdigkeiten</h4>
+        <ul>
+          <li><strong>Dom Kamień Pomorski</strong> – Barockorgel</li>
+          <li><strong>Świnoujście</strong> – Grenzstadt, Leuchtturm</li>
+          <li><strong>Herzogsschloss Stettin</strong></li>
+          <li><strong>Hakenterrasse</strong> – Oderpromenade</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <h4>⛽ Tankstopps</h4>
+        <div class="tank-list">
+          <span class="tank-item">Kolberg Start</span>
+          <span class="tank-item">Kamień (~80 km)</span>
+          <span class="tank-item">Świnoujście (~150 km)</span>
+        </div>
+      </div>
+    </div>
+    <div class="pension-card">
+      <h4>🛏️ Übernachtung – Stettin</h4>
+      <p><strong>Hotel Rycerski</strong> oder <strong>Pension am Schloss</strong><br>
+      Preis ca. <span class="price">65–95€</span> · Frühstück · Motorrad-Tiefgarage<br>
+      Abendessen: <strong>Trattoria Siciliana</strong> (Altstadt) oder <strong>Restauracja Zamkowa</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- TAG 11 -->
+<div class="etappe">
+  <div class="etappe-header" onclick="toggleEtappe(this)">
+    <div class="day-badge">T11</div>
+    <div class="etappe-meta">
+      <div class="etappe-title">Stettin → Berlin</div>
+      <div class="etappe-info">Uckermark · Seenlandschaft · Brandenburg</div>
+      <div class="etappe-tags">
+        <span class="tag tag-km">ca. 200 km</span>
+        <span class="tag tag-land">🇩🇪 Deutschland</span>
+        <span class="tag tag-typ">🌲 Uckermark</span>
+      </div>
+    </div>
+    <div class="chevron">›</div>
+  </div>
+  <div class="etappe-body">
+    <div class="route-box"><strong>Route:</strong> Stettin → B2 → Prenzlau (Unteruckersee) → B109 → Templin → L238 Schorfheide → Eberswalde → Bernau → Berlin</div>
+    <div class="highlight-box">🌲 <strong>Tipp:</strong> Die <strong>Uckermark</strong> ist Brandenburgs schönste Seenlandschaft – Alleen, stille Seen, kaum Verkehr. In Berlin: Brandenburger Tor, Checkpoint Charlie, abends Prenzlauer Berg erkunden.</div>
+    <div class="grid2">
+      <div class="info-box">
+        <h4>🏛️ Berlin-Highlights</h4>
+        <ul>
+          <li><strong>Brandenburger Tor</strong></li>
+          <li><strong>Museumsinsel</strong> (UNESCO)</li>
+          <li><strong>Checkpoint Charlie</strong></li>
+          <li><strong>East Side Gallery</strong></li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <h4>⛽ Tankstopps</h4>
+        <div class="tank-list">
+          <span class="tank-item">Stettin Start</span>
+          <span class="tank-item">Prenzlau (~90 km)</span>
+          <span class="tank-item">Eberswalde (~160 km)</span>
+        </div>
+      </div>
+    </div>
+    <div class="pension-card">
+      <h4>🛏️ Übernachtung – Berlin</h4>
+      <p><strong>Hotel Myer's</strong> oder <strong>Pension Peters</strong> (Prenzlauer Berg)<br>
+      Preis ca. <span class="price">80–120€</span> · Frühstück · Motorrad Tiefgarage<br>
+      Abendessen: <strong>Trattoria Paparazzi</strong> (Prenzlauer Berg) oder griechisch im Bergmannkiez</p>
+    </div>
+  </div>
+</div>
+
+<!-- TAG 12 -->
+<div class="etappe">
+  <div class="etappe-header" onclick="toggleEtappe(this)">
+    <div class="day-badge">T12</div>
+    <div class="etappe-meta">
+      <div class="etappe-title">Berlin → Hannover</div>
+      <div class="etappe-info">Magdeburg · Quedlinburg (UNESCO) · Goslar</div>
+      <div class="etappe-tags">
+        <span class="tag tag-km">ca. 280 km</span>
+        <span class="tag tag-land">🇩🇪 Deutschland</span>
+        <span class="tag tag-typ">⛰️ Harz-Vorland</span>
+      </div>
+    </div>
+    <div class="chevron">›</div>
+  </div>
+  <div class="etappe-body">
+    <div class="route-box"><strong>Route:</strong> Berlin → B1 → Magdeburg (Dom, Mittagspause) → B81 → Halberstadt → Quedlinburg (UNESCO!) → Bad Harzburg → Goslar → B6 → Hildesheim → Hannover</div>
+    <div class="highlight-box">🏰 <strong>Geheimtipp:</strong> <strong>Quedlinburg</strong> ist ein unterschätztes Juwel – Dom, Stiftskirche, Fachwerkgassen alles UNESCO Weltkulturerbe. <strong>Goslar</strong> ebenfalls einen kurzen Fotostopp wert.</div>
+    <div class="grid2">
+      <div class="info-box">
+        <h4>🏰 Sehenswürdigkeiten</h4>
+        <ul>
+          <li><strong>Magdeburger Dom</strong></li>
+          <li><strong>Quedlinburg</strong> – UNESCO Altstadt</li>
+          <li><strong>Goslar</strong> – Kaiserworth, Rathaus</li>
+          <li><strong>Herrenhäuser Gärten</strong> Hannover</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <h4>⛽ Tankstopps</h4>
+        <div class="tank-list">
+          <span class="tank-item">Berlin Start</span>
+          <span class="tank-item">Magdeburg (~150 km)</span>
+          <span class="tank-item">Quedlinburg (~220 km)</span>
+        </div>
+      </div>
+    </div>
+    <div class="pension-card">
+      <h4>🛏️ Übernachtung – Hannover</h4>
+      <p><strong>Hotel Loccumer Hof</strong> oder <strong>Pension am Maschsee</strong><br>
+      Preis ca. <span class="price">75–110€</span> · Frühstück · Motorrad Tiefgarage<br>
+      Abendessen: <strong>Ristorante da Marcello</strong> (Italienisch) oder <strong>Syntagma</strong> (Griechisch, Lister Meile)</p>
+    </div>
+  </div>
+</div>
+
+<!-- TAG 13 -->
+<div class="etappe">
+  <div class="etappe-header" onclick="toggleEtappe(this)">
+    <div class="day-badge">T13</div>
+    <div class="etappe-meta">
+      <div class="etappe-title">Hannover → Bielefeld</div>
+      <div class="etappe-info">Teutoburger Wald · Hermannsdenkmal · Externsteine</div>
+      <div class="etappe-tags">
+        <span class="tag tag-km">ca. 130 km</span>
+        <span class="tag tag-land">🇩🇪 Deutschland</span>
+        <span class="tag tag-typ">⛰️ Teutoburger Wald</span>
+      </div>
+    </div>
+    <div class="chevron">›</div>
+  </div>
+  <div class="etappe-body">
+    <div class="route-box"><strong>Route:</strong> Hannover → B217 → Bad Pyrmont → Blomberg → Detmold → Hermannsdenkmal → Externsteine (Horn-Bad Meinberg) → Bad Lippspringe → Bielefeld</div>
+    <div class="highlight-box">⛰️ <strong>Kurze Etappe – Genießtag!</strong> Der Teutoburger Wald bietet herrliche Waldstraßen. Hermannsdenkmal (53m hoch) und die mystischen Externsteine sind Pflichtbesuch. Nachmittags Bielefeld und Sparrenburg erkunden.</div>
+    <div class="grid2">
+      <div class="info-box">
+        <h4>🏰 Sehenswürdigkeiten</h4>
+        <ul>
+          <li><strong>Hermannsdenkmal</strong> – Wahrzeichen des Teutoburger Walds</li>
+          <li><strong>Externsteine</strong> – mystische Felsformation</li>
+          <li><strong>Sparrenburg Bielefeld</strong></li>
+          <li><strong>Altstadt Detmold</strong></li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <h4>⛽ Tankstopps</h4>
+        <div class="tank-list">
+          <span class="tank-item">Hannover Start</span>
+          <span class="tank-item">Detmold (~90 km)</span>
+        </div>
+        <br><h4>⏱️ Fahrzeit</h4>
+        <p>Nur ~3 Std. Fahrt – viel Zeit für Besichtigungen!</p>
+      </div>
+    </div>
+    <div class="pension-card">
+      <h4>🛏️ Übernachtung – Bielefeld</h4>
+      <p><strong>Landhotel Buschkamp</strong> oder <strong>Hotel Brackweder Hof</strong><br>
+      Preis ca. <span class="price">70–100€</span> · Frühstück · Motorrad Garage/Carport<br>
+      Abendessen: <strong>La Piazza</strong> (Italienisch, Innenstadt) oder Griechisch</p>
+    </div>
+  </div>
+</div>
+
+<!-- TAG 14 -->
+<div class="etappe">
+  <div class="etappe-header" onclick="toggleEtappe(this)">
+    <div class="day-badge">T14</div>
+    <div class="etappe-meta">
+      <div class="etappe-title">Bielefeld → Jüchen 🏠</div>
+      <div class="etappe-info">Münsterland · Wasserburgen-Allee · Rhein · Heimkehr</div>
+      <div class="etappe-tags">
+        <span class="tag tag-km">ca. 200 km</span>
+        <span class="tag tag-land">🇩🇪 Deutschland</span>
+        <span class="tag tag-typ">🏠 Heimweg</span>
+      </div>
+    </div>
+    <div class="chevron">›</div>
+  </div>
+  <div class="etappe-body">
+    <div class="route-box"><strong>Route:</strong> Bielefeld → B61 → Gütersloh → Warendorf → Münster (Mittagspause!) → Ascheberg → Dülmen → Wesel (Rheinüberquerung) → Xanten → Krefeld → Jüchen</div>
+    <div class="highlight-box">🏠 <strong>Letzter Tag – genießt die Heimfahrt!</strong> Das Münsterland bietet traumhaft schöne Alleen und Wasserburgen. <strong>Münster</strong> Prinzipalmarkt und historisches Rathaus (Westfälischer Frieden 1648!) lohnen 1 Stunde. In <strong>Xanten</strong> lohnt ein Stopp am Römerpark.</div>
+    <div class="grid2">
+      <div class="info-box">
+        <h4>🏰 Highlights Heimweg</h4>
+        <ul>
+          <li><strong>Warendorf</strong> – Nationales Reit-Institut</li>
+          <li><strong>Münster</strong> – Rathaus, Prinzipalmarkt, Dom</li>
+          <li><strong>Xanten</strong> – Römerpark (opt. 1 Std.)</li>
+          <li><strong>Kalkar</strong> – gotische Altstadt</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <h4>⛽ Tankstopps</h4>
+        <div class="tank-list">
+          <span class="tank-item">Bielefeld Start</span>
+          <span class="tank-item">Münster (~110 km)</span>
+          <span class="tank-item">Wesel (~160 km)</span>
+        </div>
+        <br>
+        <p style="color:var(--gold);font-weight:700">🎉 Willkommen daheim in Jüchen!</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end etappen -->
+
+<!-- HINWEISE -->
+<div id="hinweise" class="section content">
+  <div class="hinweise-grid">
+    <div class="hinweis-card">
+      <h3>📋 Dokumente</h3>
+      <ul>
+        <li>Personalausweis / Reisepass</li>
+        <li>Führerschein (Klasse A)</li>
+        <li>Fahrzeugschein / Zulassung</li>
+        <li>Grüne Karte (int. Versicherungsnachweis)</li>
+        <li>Auslandskrankenversicherung</li>
+        <li>CZ: Vignette digital kaufen (kurzfristig online)</li>
+        <li>Polen: keine Vignette nötig</li>
+      </ul>
+    </div>
+    <div class="hinweis-card">
+      <h3>🛠️ Motorrad-Check</h3>
+      <ul>
+        <li>Service vor Abreise durchführen</li>
+        <li>Reifenzustand &amp; Luftdruck prüfen</li>
+        <li>Kette ölen &amp; Spannung kontrollieren</li>
+        <li>Bremsflüssigkeit, Öl, Kühlwasser</li>
+        <li>CO2-Kartuschen oder Reifenflick-Set</li>
+        <li>Basistool-Kit (Inbuss, Zangen, etc.)</li>
+        <li>Ersatzbirnen, Sicherungen</li>
+        <li>Kabelschloss für Polen/Tschechien</li>
+      </ul>
+    </div>
+    <div class="hinweis-card">
+      <h3>💶 Währungen &amp; Kosten</h3>
+      <ul>
+        <li>🇩🇪 Deutschland: Euro (€)</li>
+        <li>🇨🇿 Tschechien: CZK – 1€ ≈ 25 CZK</li>
+        <li>🇵🇱 Polen: PLN – 1€ ≈ 4,25 PLN</li>
+        <li>Benzin in CZ &amp; PL deutlich günstiger!</li>
+        <li>Tageskosten 2 Pers.: ca. 150–200€</li>
+        <li>Gesamtbudget: ca. 2.000–2.800€</li>
+        <li>Geldautomat überall (Visa/Mastercard)</li>
+      </ul>
+    </div>
+    <div class="hinweis-card">
+      <h3>🗺️ Navigation &amp; Apps</h3>
+      <ul>
+        <li><strong>Calimoto</strong> – beste Motorrad-Navi-App, GPX-Import</li>
+        <li><strong>Kurviger.de</strong> – Routenplanung mit Kurven</li>
+        <li>Offline-Karten für PL &amp; CZ vorher herunterladen!</li>
+        <li><strong>park4night</strong> – Unterkunftssuche unterwegs</li>
+        <li>GPX dieser Tour: im Tab "GPX Download"</li>
+      </ul>
+    </div>
+    <div class="hinweis-card">
+      <h3>⚠️ Verkehrsregeln</h3>
+      <ul>
+        <li>🇵🇱 Polen: Tagfahrlicht Pflicht, max. 0,2‰</li>
+        <li>🇵🇱 Polen: Landstraße max. 90 km/h</li>
+        <li>🇨🇿 Tschechien: absolutes Alkohol-Verbot (0,0‰)!</li>
+        <li>🇨🇿 Warnweste im Gepäck Pflicht</li>
+        <li>Bußgelder bar vor Ort zahlen</li>
+        <li>Überholverbote auf Landstraßen respektieren</li>
+      </ul>
+    </div>
+    <div class="hinweis-card">
+      <h3>🌤️ Reisezeit &amp; Wetter</h3>
+      <ul>
+        <li>Optimal: <strong>Mai, Juni, September</strong></li>
+        <li>August: heiß, viele Touristen in Krakau/Danzig</li>
+        <li>Mai: wenig Touristen, Landschaft grün</li>
+        <li>Temperaturen: 20–28°C in D, 18–25°C in PL</li>
+        <li>Regenausrüstung immer dabei!</li>
+      </ul>
+    </div>
+    <div class="hinweis-card">
+      <h3>🏨 Unterkunfts-Tipps</h3>
+      <ul>
+        <li>Immer auf Motorrad-Stellplatz/Garage fragen!</li>
+        <li>Booking.com: Filter "motorradfreundlich"</li>
+        <li><strong>BikerBetten.de</strong> – speziell für Biker</li>
+        <li>Polen: Agroturystyka = günstig &amp; authentisch</li>
+        <li>2 Nächte Danzig: kein Gepäck-Umziehen</li>
+        <li>Vorausbuchung empfohlen (Juli/August)</li>
+      </ul>
+    </div>
+    <div class="hinweis-card">
+      <h3>🍕 Essen unterwegs</h3>
+      <ul>
+        <li>CZ: Schweinefleisch, Knödel, Bier – sehr günstig!</li>
+        <li>PL: Pierogi, Bigos, Barszcz – lokale Küche</li>
+        <li>Danzig: Fischrestaurants an der Mottlau</li>
+        <li>Italiener/Griechen in ganz Europa verlässlich</li>
+        <li>Google Maps: über 4,3★ = gute Wahl</li>
+        <li>Morgens: lokale Bäckerei statt Hotel oft besser</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- GPX -->
+<div id="gpx" class="section content">
+  <div class="gpx-section">
+    <h2>📍 GPX-Datei herunterladen</h2>
+    <p>Die GPX-Datei enthält alle 14 Etappen, Waypoints, Sehenswürdigkeiten und Tankstopps. Direkt importierbar in <strong>Calimoto</strong>, <strong>Google Maps</strong> oder jedes GPS-Gerät.<br>Die Datei ist vollständig in diese Seite eingebettet – kein Internet nötig!</p>
+    <button class="btn btn-orange" onclick="downloadGPX()">⬇️ GPX-Datei herunterladen</button>
+    <button class="btn btn-ghost" onclick="toggleCalimoto()">📱 Import-Anleitung</button>
+    <div class="calimoto-tip" id="calimoto-tip">
+      <strong>📱 Calimoto (empfohlen für Motorradfahrer):</strong><br>
+      1. Calimoto App öffnen → "Touren" → "+" → "GPX importieren"<br>
+      2. Die heruntergeladene GPX-Datei auswählen<br>
+      3. Kurvigkeit-Einstellung: "Mittel" bis "Hoch" wählen<br>
+      4. Calimoto vermeidet automatisch Autobahnen ✓<br><br>
+      <strong>🗺️ Google Maps:</strong><br>
+      1. maps.google.de → Menü → "Eigene Karten" → "Erstellen"<br>
+      2. "Importieren" → GPX-Datei hochladen<br>
+      3. Oder: Motorrad-Modus in der Maps-App aktivieren<br><br>
+      <strong>🧭 GPS-Gerät (Garmin, TomTom):</strong><br>
+      GPX-Datei per USB auf das Gerät kopieren → Routen-Ordner
+    </div>
+  </div>
+
+  <div class="hinweise-grid">
+    <div class="hinweis-card">
+      <h3>📍 Alle Waypoints</h3>
+      <ul class="waypoints-list">
+        <li>🟠 Jüchen (Start)</li>
+        <li>▸ Adenau / Nürburgring</li>
+        <li>▸ Burg Eltz</li>
+        <li>🟠 Koblenz (Ü1)</li>
+        <li>▸ Burg Trifels / Annweiler</li>
+        <li>🟠 Heidelberg (Ü2)</li>
+        <li>▸ Rothenburg ob der Tauber</li>
+        <li>▸ Dinkelsbühl</li>
+        <li>🟠 Nürnberg (Ü3)</li>
+        <li>▸ Pottenstein / Fränk. Schweiz</li>
+        <li>🟠 Pilsen CZ (Ü4)</li>
+        <li>▸ Telč (UNESCO)</li>
+        <li>🟠 Brünn (Ü5)</li>
+        <li>▸ Soláň-Pass / Beskiden</li>
+        <li>🟠 Krakau (Ü6)</li>
+        <li>▸ Toruń (UNESCO)</li>
+        <li>▸ Marienburg (UNESCO)</li>
+        <li>🟠 Danzig (Ü7+8)</li>
+        <li>▸ Leba / Wanderdünen</li>
+        <li>🟠 Kolberg (Ü9)</li>
+        <li>▸ Kamień Pomorski</li>
+        <li>🟠 Stettin (Ü10)</li>
+        <li>▸ Prenzlau / Uckermark</li>
+        <li>🟠 Berlin (Ü11)</li>
+        <li>▸ Quedlinburg (UNESCO)</li>
+        <li>🟠 Hannover (Ü12)</li>
+        <li>▸ Hermannsdenkmal</li>
+        <li>▸ Externsteine</li>
+        <li>🟠 Bielefeld (Ü13)</li>
+        <li>▸ Münster</li>
+        <li>🏠 Jüchen (Ziel)</li>
+      </ul>
+    </div>
+    <div class="hinweis-card">
+      <h3>⛽ Alle Tankstopps</h3>
+      <ul>
+        <li><strong>T1:</strong> Adenau · Cochem</li>
+        <li><strong>T2:</strong> Bad Kreuznach · Annweiler</li>
+        <li><strong>T3:</strong> Mosbach · Rothenburg · Ansbach</li>
+        <li><strong>T4:</strong> Bayreuth · Weiden · Pilsen (CZ)</li>
+        <li><strong>T5:</strong> Písek · Jihlava</li>
+        <li><strong>T6:</strong> Vsetín · Cieszyn · Bielsko-Biała</li>
+        <li><strong>T7:</strong> Łódź · Toruń · Marienburg</li>
+        <li><strong>T9:</strong> Łeba · Ustka</li>
+        <li><strong>T10:</strong> Kamień Pomorski · Świnoujście</li>
+        <li><strong>T11:</strong> Prenzlau · Eberswalde</li>
+        <li><strong>T12:</strong> Magdeburg · Quedlinburg</li>
+        <li><strong>T13:</strong> Detmold</li>
+        <li><strong>T14:</strong> Münster · Wesel</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<footer>
+  🏍️ Gute Fahrt &amp; immer sicher ankommen! · 14 Tage · Jüchen–Osteuropa–Ostsee · 2 Personen · ca. 3.200 km
+</footer>
+
+<script>
+// Tab switching
+function showTab(name, el) {
+  document.querySelectorAll('.section').forEach(function(s){ s.classList.remove('active'); });
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+  document.getElementById(name).classList.add('active');
+  el.classList.add('active');
+}
+
+// Etappe toggle
+function toggleEtappe(headerEl) {
+  var etappe = headerEl.parentElement;
+  etappe.classList.toggle('open');
+}
+
+// Calimoto tip toggle
+function toggleCalimoto() {
+  var tip = document.getElementById('calimoto-tip');
+  tip.style.display = (tip.style.display === 'block') ? 'none' : 'block';
+}
+
+// GPX download from embedded base64
+function downloadGPX() {
+  var b64 = 'PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPGdweCB2ZXJzaW9uPSIxLjEiIGNyZWF0b3I9Ik1vdG9ycmFkdG91ci1QbGFuZXIiIHhtbG5zPSJodHRwOi8vd3d3LnRvcG9ncmFmaXguY29tL0dQWC8xLzEiPgogIDxtZXRhZGF0YT4KICAgIDxuYW1lPjE0LVRhZ2UgTW90b3JyYWR0b3VyOiBKw7xjaGVuIC0gT3N0ZXVyb3BhIC0gT3N0c2VlIC0gUsO8Y2trZWhyPC9uYW1lPgogICAgPGRlc2M+S29tcGxldHRlIDE0LVRhZ2UgTW90b3JyYWRyb3V0ZSBhYiBKw7xjaGVuIChOUlcpIMO8YmVyIEtvYmxlbnosIE1hbm5oZWltLCBOw7xybmJlcmcsIFBpbHNlbiwgQnLDvG5uLCBLcmFrYXUsIERhbnppZywgT3N0c2Vla8O8c3RlLCBTdGV0dGluLCBCZXJsaW4sIEhhbm5vdmVyLCBCaWVsZWZlbGQgenVyw7xjayBuYWNoIErDvGNoZW48L2Rlc2M+CiAgICA8YXV0aG9yPjxuYW1lPk1vdG9ycmFkdG91ci1QbGFuZXI8L25hbWU+PC9hdXRob3I+CiAgPC9tZXRhZGF0YT4KCiAgPCEtLSBUQUcgMTogSsO8Y2hlbiDihpIgS29ibGVueiAoY2EuIDIxMCBrbSkgdmlhIEVpZmVsL0FocnRhbCAtLT4KICA8d3B0IGxhdD0iNTEuMTAyNSIgbG9uPSI2LjUxMzMiPjxuYW1lPlNUQVJUOiBKw7xjaGVuIC0gV2lsaGVsbXN0cmHDn2UgMjk8L25hbWU+PGRlc2M+U3RhcnRwdW5rdCBkZXIgVG91cjwvZGVzYz48L3dwdD4KICA8d3B0IGxhdD0iNTAuNTY5NyIgbG9uPSI2LjkwNDQiPjxuYW1lPkFkZW5hdSAvIE7DvHJidXJncmluZzwvbmFtZT48ZGVzYz5LdXJ6ZXIgU3RvcHAgYW0gTsO8cmJ1cmdyaW5nIC0gU2VoZW5zd8O8cmRpZ2tlaXQ8L2Rlc2M+PC93cHQ+CiAgPHdwdCBsYXQ9IjUwLjM1NjkiIGxvbj0iNy41ODkwIj48bmFtZT5CdXJnIEVsdHo8L25hbWU+PGRlc2M+TWl0dGVsYWx0ZXJsaWNoZSBCdXJnIC0gVU5FU0NPLUthbmRpZGF0LCBCZXNpY2h0aWd1bmcgZW1wZm9obGVuPC9kZXNjPjwvd3B0PgogIDx3cHQgbGF0PSI1MC4zNTkwIiBsb249IjcuNTk4NCI+PG5hbWU+Q29jaGVtIGFuIGRlciBNb3NlbDwvbmFtZT48ZGVzYz5ad2lzY2hlbnN0b3BwIC0gUmVpY2hzYnVyZyBDb2NoZW0sIFRhbmtzdGVsbGU8L2Rlc2M+PC93cHQ+CiAgPHdwdCBsYXQ9IjUwLjM1MzYiIGxvbj0iNy41OTkzIj48bmFtZT7DnEJFUk5BQ0hUVU5HIDE6IEtvYmxlbno8L25hbWU+PGRlc2M+w5xiZXJuYWNodHVuZyBLb2JsZW56IC0gRGV1dHNjaGVzIEVjaywgRmVzdHVuZyBFaHJlbmJyZWl0c3RlaW48L2Rlc2M+PC93cHQ+CgogIDwhLS0gVEFHIDI6IEtvYmxlbnog4oaSIE1hbm5oZWltIChjYS4gMjUwIGttKSB2aWEgTmFoZSwgUGZhbHogLS0+CiAgPHdwdCBsYXQ9IjQ5LjkyNzEiIGxvbj0iNy45MzAwIj48bmFtZT5CYWQgS3JldXpuYWNoIC0gTmFoZXRhbGJyw7xja2U8L25hbWU+PGRlc2M+VGFua3N0ZWxsZSAvIEthZmZlZXBhdXNlIC0gTmFoZXJlZ2lvbjwvZGVzYz48L3dwdD4KICA8d3B0IGxhdD0iNDkuNzEwMCIgbG9uPSI3Ljc3MDAiPjxuYW1lPkJ1cmcgVHJpZmVscyAvIEFubndlaWxlcjwvbmFtZT48ZGVzYz5SZWljaHNidXJnIFRyaWZlbHMgLSBSaWNoYXJkIEzDtndlbmhlcnogd2FyIGhpZXIgZ2VmYW5nZW48L2Rlc2M+PC93cHQ+CiAgPHdwdCBsYXQ9IjQ5LjQ5NDAiIGxvbj0iOC40NjkwIj48bmFtZT7DnEJFUk5BQ0hUVU5HIDI6IE1hbm5oZWltL0hlaWRlbGJlcmc8L25hbWU+PGRlc2M+w5xiZXJuYWNodHVuZyBIZWlkZWxiZXJnIC0gU2NobG9zcyBIZWlkZWxiZXJnIGJlc2ljaHRpZ2VuPC9kZXNjPjwvd3B0PgoKICA8IS0tIFRBRyAzOiBNYW5uaGVpbSDihpIgTsO8cm5iZXJnIChjYS4gMjQwIGttKSB2aWEgT2RlbndhbGQsIFJvbWFudGlzY2hlIFN0cmHDn2UgLS0+CiAgPHdwdCBsYXQ9IjQ5LjYyMTIiIGxvbj0iOS4xNDg3Ij48bmFtZT5Sb3RoZW5idXJnIG9iIGRlciBUYXViZXI8L25hbWU+PGRlc2M+TWl0dGVsYWx0ZXJsaWNoZSBBbHRzdGFkdCAtIFBmbGljaHRiZXN1Y2ghPC9kZXNjPjwvd3B0PgogIDx3cHQgbGF0PSI0OS41NTc3IiBsb249IjEwLjIxNDUiPjxuYW1lPkRpbmtlbHNiw7xobDwvbmFtZT48ZGVzYz5IaXN0b3Jpc2NoZSBBbHRzdGFkdCAtIFRhbmtzdGVsbGU8L2Rlc2M+PC93cHQ+CiAgPHdwdCBsYXQ9IjQ5LjQ1MjEiIGxvbj0iMTEuMDc2NyI+PG5hbWU+w5xCRVJOQUNIVFVORyAzOiBOw7xybmJlcmc8L25hbWU+PGRlc2M+TsO8cm5iZXJnZXIgQnVyZywgQWx0c3RhZHQgYmVzaWNodGlnZW48L2Rlc2M+PC93cHQ+CgogIDwhLS0gVEFHIDQ6IE7DvHJuYmVyZyDihpIgUGlsc2VuIChjYS4gMjIwIGttKSB2aWEgRnLDpG5raXNjaGUgU2Nod2VpeiwgQmF5ZXJpc2NoZXIgV2FsZCAtLT4KICA8d3B0IGxhdD0iNDkuNzQzNSIgbG9uPSIxMS41MTU1Ij48bmFtZT5Qb3R0ZW5zdGVpbiAvIEZyw6Rua2lzY2hlIFNjaHdlaXo8L25hbWU+PGRlc2M+S3VyemUgUGF1c2UgLSBUZXVmZWxzaMO2aGxlIGJlc2ljaHRpZ2VuPC9kZXNjPjwvd3B0PgogIDx3cHQgbGF0PSI0OS45MzMzIiBsb249IjEyLjM4MzMiPjxuYW1lPldlaWRlbiBpbiBkZXIgT2JlcnBmYWx6PC9uYW1lPjxkZXNjPlRhbmtzdGVsbGUgLSBHcmVuenJlZ2lvbjwvZGVzYz48L3dwdD4KICA8d3B0IGxhdD0iNDkuNzQ3NSIgbG9uPSIxMy4zNzc2Ij48bmFtZT7DnEJFUk5BQ0hUVU5HIDQ6IFBpbHNlbiAoUGx6ZcWIKTwvbmFtZT48ZGVzYz5CcmF1ZXJlaSBQaWxzbmVyIFVycXVlbGwgYmVzaWNodGlnZW4sIEFsdG1hcmt0PC9kZXNjPjwvd3B0PgoKICA8IS0tIFRBRyA1OiBQaWxzZW4g4oaSIEJyw7xubiAoY2EuIDI1MCBrbSkgdmlhIELDtmhtZW4gLS0+CiAgPHdwdCBsYXQ9IjQ5LjU5MzgiIGxvbj0iMTMuNzkyOCI+PG5hbWU+UMOtc2VrIC8gT3RhdmEtVGFsPC9uYW1lPjxkZXNjPk1hbGVyaXNjaGUgRmx1c3NsYW5kc2NoYWZ0IC0gUGF1c2U8L2Rlc2M+PC93cHQ+CiAgPHdwdCBsYXQ9IjQ5LjIwMDYiIGxvbj0iMTYuNjA4MiI+PG5hbWU+w5xCRVJOQUNIVFVORyA1OiBCcsO8bm4gKEJybm8pPC9uYW1lPjxkZXNjPlNwaWVsYmVyZy1GZXN0dW5nLCBLYXRoZWRyYWxlLCBNb3RvcnJhZG11c2V1bSBTdGFyw6EgUG/FoXRhIGluIGRlciBOw6RoZTwvZGVzYz48L3dwdD4KCiAgPCEtLSBUQUcgNjogQnLDvG5uIOKGkiBLcmFrYXUgKGNhLiAyNzAga20pIHZpYSBNw6RocmVuLCBCZXNraWRlbiAtLT4KICA8d3B0IGxhdD0iNDkuNDUwMCIgbG9uPSIxNy45MDgzIj48bmFtZT5Sb8W+bm92IHBvZCBSYWRob8WhdMSbbTwvbmFtZT48ZGVzYz5GcmVpbGljaHRtdXNldW0gV2FsbGFjaGlzY2hlcyBEb3JmIC0gVGFua3N0ZWxsZTwvZGVzYz48L3dwdD4KICA8d3B0IGxhdD0iNDkuNjIyNiIgbG9uPSIxOC44NTAzIj48bmFtZT5DaWVzenluIC8gR3JlbnrDvGJlcmdhbmcgUG9sZW48L25hbWU+PGRlc2M+R3JlbnplIFBvbGVuIC0gVGFua3N0ZWxsZSBrdXJ6IGRhaGludGVyPC9kZXNjPjwvd3B0PgogIDx3cHQgbGF0PSI1MC4wNjQ3IiBsb249IjE5Ljk0NTAiPjxuYW1lPsOcQkVSTkFDSFRVTkcgNjogS3Jha2F1IChLcmFrw7N3KTwvbmFtZT48ZGVzYz5Lw7ZuaWdzc2NobG9zcyBXYXdlbCwgSsO8ZGlzY2hlcyBWaWVydGVsIEthemltaWVyeiwgTWFya3RwbGF0ejwvZGVzYz48L3dwdD4KCiAgPCEtLSBUQUcgNzogUnVoZXRhZyBLcmFrYXUgb2RlciBLcmFrYXUg4oaSIE1hbGJvcmsgKGNhLiAyOTAga20pIC0tPgogIDx3cHQgbGF0PSI1My44OTczIiBsb249IjE5LjAyNjciPjxuYW1lPk1hcmllbmJ1cmcgKE1hbGJvcmspPC9uYW1lPjxkZXNjPkdyw7bDn3RlIEJhY2tzdGVpbmJ1cmcgRXVyb3BhcyAtIFVORVNDTyBXZWx0a3VsdHVyZXJiZTwvZGVzYz48L3dwdD4KICA8d3B0IGxhdD0iNTQuMzUyMCIgbG9uPSIxOC42NDY2Ij48bmFtZT7DnEJFUk5BQ0hUVU5HIDc6IERhbnppZyAoR2RhxYRzayk8L25hbWU+PGRlc2M+SGFuc2VzdGFkdCwgTmVwdHVuYnJ1bm5lbiwgTWFyaWVua2lyY2hlLCBNb3R0bGF1LVByb21lbmFkZTwvZGVzYz48L3dwdD4KCiAgPCEtLSBUQUcgODogUnVoZXRhZyBEYW56aWcgLyBLw7xzdGUgLS0+CiAgPHdwdCBsYXQ9IjU0LjQ0MTMiIGxvbj0iMTguNTYwMSI+PG5hbWU+U29wb3Q8L25hbWU+PGRlc2M+QmFkZW9ydCAtIGzDpG5nc3RlciBIb2x6c3RlZyBkZXIgT3N0c2VlPC9kZXNjPjwvd3B0PgogIDx3cHQgbGF0PSI1NC41MTk1IiBsb249IjE4LjUzMDUiPjxuYW1lPkdkeW5pYTwvbmFtZT48ZGVzYz5NdXNldW1zc2NoaWZmIELFgnlza2F3aWNhIC0gSGFmZW48L2Rlc2M+PC93cHQ+CiAgPHdwdCBsYXQ9IjU0LjM1MjAiIGxvbj0iMTguNjQ2NiI+PG5hbWU+w5xCRVJOQUNIVFVORyA4OiBEYW56aWcgKDIuIE5hY2h0KTwvbmFtZT48ZGVzYz5SdWhldGFnIC8gVGFnZXNhdXNmbHVnIEthc2NodWJpc2NoZSBTY2h3ZWl6PC9kZXNjPjwvd3B0PgoKICA8IS0tIFRBRyA5OiBEYW56aWcg4oaSIEtvbGJlcmcvS8O2c2xpbiAoY2EuIDIyMCBrbSkgdmlhIFBvbW1lcm4tS8O8c3RlIC0tPgogIDx3cHQgbGF0PSI1NC41MTAwIiBsb249IjE3LjAyMDAiPjxuYW1lPkxlYmEgLSBLw7xzdGVuZG9yZjwvbmFtZT48ZGVzYz5XYW5kZXJkw7xuZW4sIE5hdGlvbmFscGFyayBTxYJvd2nFhHNraSAtIFRhbmtzdGVsbGU8L2Rlc2M+PC93cHQ+CiAgPHdwdCBsYXQ9IjU0LjE3NjQiIGxvbj0iMTUuNTc5MSI+PG5hbWU+w5xCRVJOQUNIVFVORyA5OiBLb2xiZXJnIChLb8WCb2JyemVnKTwvbmFtZT48ZGVzYz5IYWZlbnN0YWR0LCBMZXVjaHR0dXJtLCBTdHJhbmRwcm9tZW5hZGUgLSBQZW5zaW9uIGRpcmVrdCBhbSBNZWVyPC9kZXNjPjwvd3B0PgoKICA8IS0tIFRBRyAxMDogS29sYmVyZyDihpIgU3RldHRpbiAoY2EuIDIxMCBrbSkgdmlhIEvDvHN0ZS9Qb21tZXJuIC0tPgogIDx3cHQgbGF0PSI1NC4xODAwIiBsb249IjE1LjU2MDAiPjxuYW1lPktvxYJvYnJ6ZWcgLSBMZXVjaHR0dXJtPC9uYW1lPjxkZXNjPkZvdG9zdG9wcCBhbSBiZXLDvGhtdGVuIExldWNodHR1cm08L2Rlc2M+PC93cHQ+CiAgPHdwdCBsYXQ9IjU0LjE5MDAiIGxvbj0iMTQuNzAwMCI+PG5hbWU+S2FtaWXFhCBQb21vcnNraTwvbmFtZT48ZGVzYz5Eb20gbWl0IGJlcsO8aG10ZXIgT3JnZWwgLSBrdXJ6ZSBCZXNpY2h0aWd1bmc8L2Rlc2M+PC93cHQ+CiAgPHdwdCBsYXQ9IjUzLjQyODUiIGxvbj0iMTQuNTUyOCI+PG5hbWU+w5xCRVJOQUNIVFVORyAxMDogU3RldHRpbiAoU3pjemVjaW4pPC9uYW1lPjxkZXNjPlBvbW1lcnNjaGVzIEhlcnpvZ3NzY2hsb3NzLCBBbHRzdGFkdCBiZXNpY2h0aWdlbjwvZGVzYz48L3dwdD4KCiAgPCEtLSBUQUcgMTE6IFN0ZXR0aW4g4oaSIEJlcmxpbiAoY2EuIDIwMCBrbSkgLS0+CiAgPHdwdCBsYXQ9IjUzLjE1NTkiIGxvbj0iMTMuOTkzMCI+PG5hbWU+UHJlbnpsYXUgLSBVbnRlcnVja2Vyc2VlPC9uYW1lPjxkZXNjPlRhbmtzdGVsbGUgLSBtYWxlcmlzY2hlIFNlZW5sYW5kc2NoYWZ0PC9kZXNjPjwvd3B0PgogIDx3cHQgbGF0PSI1Mi41MjAwIiBsb249IjEzLjQwNTAiPjxuYW1lPsOcQkVSTkFDSFRVTkcgMTE6IEJlcmxpbjwvbmFtZT48ZGVzYz5CcmFuZGVuYnVyZ2VyIFRvciwgTXVzZXVtc2luc2VsLCBDaGVja3BvaW50IENoYXJsaWUgLSBmcmVpZXIgQWJlbmQ8L2Rlc2M+PC93cHQ+CgogIDwhLS0gVEFHIDEyOiBCZXJsaW4g4oaSIEhhbm5vdmVyIChjYS4gMjYwIGttKSB2aWEgRmzDpG1pbmcsIE1hZ2RlYnVyZyAtLT4KICA8d3B0IGxhdD0iNTIuMTI3NyIgbG9uPSIxMS42MjkyIj48bmFtZT5NYWdkZWJ1cmcgLSBEb208L25hbWU+PGRlc2M+RG9tIHVuZCBHcsO8bmUgWml0YWRlbGxlIC0gTWl0dGFnc3BhdXNlLCBUYW5rc3RlbGxlPC9kZXNjPjwvd3B0PgogIDx3cHQgbGF0PSI1MS45ODAwIiBsb249IjEwLjQzMDAiPjxuYW1lPlF1ZWRsaW5idXJnPC9uYW1lPjxkZXNjPlVORVNDTyBXZWx0a3VsdHVyZXJiZSAtIFN0aWZ0c2tpcmNoZSwgU2NobG9zczwvZGVzYz48L3dwdD4KICA8d3B0IGxhdD0iNTIuMzc1OSIgbG9uPSI5LjczMjAiPjxuYW1lPsOcQkVSTkFDSFRVTkcgMTI6IEhhbm5vdmVyPC9uYW1lPjxkZXNjPkhlcnJlbmjDpHVzZXIgR8OkcnRlbiwgQWx0c3RhZHQgLSBQZW5zaW9uIG1pdCBNb3RvcnJhZHN0ZWxscGxhdHo8L2Rlc2M+PC93cHQ+CgogIDwhLS0gVEFHIDEzOiBIYW5ub3ZlciDihpIgQmllbGVmZWxkIChjYS4gMTIwIGttKSB2aWEgVGV1dG9idXJnZXIgV2FsZCAtLT4KICA8d3B0IGxhdD0iNTIuMTA2MCIgbG9uPSI4LjY1MTAiPjxuYW1lPkRldG1vbGQgLyBIZXJtYW5uc2RlbmttYWw8L25hbWU+PGRlc2M+QmVyw7xobXRlcyBEZW5rbWFsIGltIFRldXRvYnVyZ2VyIFdhbGQgLSBQZmxpY2h0YmVzdWNoPC9kZXNjPjwvd3B0PgogIDx3cHQgbGF0PSI1MS45NjQ3IiBsb249IjguOTAyMiI+PG5hbWU+RXh0ZXJuc3RlaW5lPC9uYW1lPjxkZXNjPkJlZWluZHJ1Y2tlbmRlIEZlbHNmb3JtYXRpb24gLSBrdXJ6ZSBXYW5kZXJ1bmcgbcO2Z2xpY2g8L2Rlc2M+PC93cHQ+CiAgPHdwdCBsYXQ9IjUyLjAzMDIiIGxvbj0iOC41MzI1Ij48bmFtZT7DnEJFUk5BQ0hUVU5HIDEzOiBCaWVsZWZlbGQ8L25hbWU+PGRlc2M+U3BhcnJlbmJ1cmcgYmVzaWNodGlnZW4gLSBQZW5zaW9uIGltIFRldXRvYnVyZ2VyIFdhbGQ8L2Rlc2M+PC93cHQ+CgogIDwhLS0gVEFHIDE0OiBCaWVsZWZlbGQg4oaSIErDvGNoZW4gKGNhLiAyMDAga20pIHZpYSBNw7xuc3RlcmxhbmQgLS0+CiAgPHdwdCBsYXQ9IjUxLjk2MTciIGxvbj0iNy42MjU3Ij48bmFtZT5Nw7xuc3RlcjwvbmFtZT48ZGVzYz5IaXN0b3Jpc2NoZXMgUmF0aGF1cywgUHJpbnppcGFsbWFya3QgLSBNaXR0YWdzc3RvcHAsIFRhbmtzdGVsbGU8L2Rlc2M+PC93cHQ+CiAgPHdwdCBsYXQ9IjUxLjYzNzIiIGxvbj0iNi44NTk3Ij48bmFtZT5XZXNlbCAvIFJoZWluPC9uYW1lPjxkZXNjPlJoZWluw7xiZXJxdWVydW5nIC0gVGFua3N0ZWxsZTwvZGVzYz48L3dwdD4KICA8d3B0IGxhdD0iNTEuMTAyNSIgbG9uPSI2LjUxMzMiPjxuYW1lPlpJRUw6IErDvGNoZW4gLSBXaWxoZWxtc3RyYcOfZSAyOTwvbmFtZT48ZGVzYz5IZWlta2VociBuYWNoIDE0IFRhZ2VuITwvZGVzYz48L3dwdD4KCiAgPCEtLSBST1VURSAoVHJhY2spIC0tPgogIDxydGU+CiAgICA8bmFtZT4xNC1UYWdlIE1vdG9ycmFkdG91ciBKw7xjaGVuIC0gT3N0ZXVyb3BhIC0gT3N0c2VlPC9uYW1lPgogICAgPGRlc2M+R2VzYW10c3RyZWNrZSBjYS4gMy4yMDAga20gw7xiZXIgMTQgVGFnZTwvZGVzYz4KICAgIDwhLS0gVGFnIDE6IErDvGNoZW4gLSBLb2JsZW56IC0tPgogICAgPHJ0ZXB0IGxhdD0iNTEuMTAyNSIgbG9uPSI2LjUxMzMiPjxuYW1lPkrDvGNoZW4gU3RhcnQ8L25hbWU+PC9ydGVwdD4KICAgIDxydGVwdCBsYXQ9IjUwLjc2MDAiIGxvbj0iNi42MzAwIj48bmFtZT5BbHRlbmFociAvIEFocnRhbDwvbmFtZT48L3J0ZXB0PgogICAgPHJ0ZXB0IGxhdD0iNTAuNTY5NyIgbG9uPSI2LjkwNDQiPjxuYW1lPkFkZW5hdSAvIE7DvHJidXJncmluZzwvbmFtZT48L3J0ZXB0PgogICAgPHJ0ZXB0IGxhdD0iNTAuMzg5NyIgbG9uPSI3LjIwMjQiPjxuYW1lPk1heWVuPC9uYW1lPjwvcnRlcHQ+CiAgICA8cnRlcHQgbGF0PSI1MC4zNTY5IiBsb249IjcuNTg5MCI+PG5hbWU+QnVyZyBFbHR6PC9uYW1lPjwvcnRlcHQ+CiAgICA8cnRlcHQgbGF0PSI1MC4xNDM0IiBsb249IjcuMzUyNyI+PG5hbWU+Q29jaGVtPC9uYW1lPjwvcnRlcHQ+CiAgICA8cnRlcHQgbGF0PSI1MC4zNTM2IiBsb249IjcuNTk5MyI+PG5hbWU+S29ibGVuejwvbmFtZT48L3J0ZXB0PgogICAgPCEtLSBUYWcgMjogS29ibGVueiAtIE1hbm5oZWltL0hlaWRlbGJlcmcgLS0+CiAgICA8cnRlcHQgbGF0PSI0OS45MjcxIiBsb249IjcuOTMwMCI+PG5hbWU+QmFkIEtyZXV6bmFjaDwvbmFtZT48L3J0ZXB0PgogICAgPHJ0ZXB0IGxhdD0iNDkuODUwMCIgbG9uPSI3LjgzMDAiPjxuYW1lPk1laXNlbmhlaW0gYW4gZGVyIEdsYW48L25hbWU+PC9ydGVwdD4KICAgIDxydGVwdCBsYXQ9IjQ5LjcxMDAiIGxvbj0iNy43NzAwIj48bmFtZT5Bbm53ZWlsZXIgLyBCdXJnIFRyaWZlbHM8L25hbWU+PC9ydGVwdD4KICAgIDxydGVwdCBsYXQ9IjQ5LjUyMDAiIGxvbj0iOC4xNTAwIj48bmFtZT5OZXVzdGFkdC9XZWluc3RyYcOfZTwvbmFtZT48L3J0ZXB0PgogICAgPHJ0ZXB0IGxhdD0iNDkuNDk0MCIgbG9uPSI4LjQ2OTAiPjxuYW1lPkhlaWRlbGJlcmc8L25hbWU+PC9ydGVwdD4KICAgIDwhLS0gVGFnIDM6IE1hbm5oZWltIC0gTsO8cm5iZXJnIC0tPgogICAgPHJ0ZXB0IGxhdD0iNDkuNTcwMCIgbG9uPSI4Ljg3MDAiPjxuYW1lPk1vc2JhY2g8L25hbWU+PC9ydGVwdD4KICAgIDxydGVwdCBsYXQ9IjQ5LjYyMTIiIGxvbj0iOS4xNDg3Ij48bmFtZT5Sb3RoZW5idXJnIG9iIGRlciBUYXViZXI8L25hbWU+PC9ydGVwdD4KICAgIDxydGVwdCBsYXQ9IjQ5LjU1NzciIGxvbj0iMTAuMjE0NSI+PG5hbWU+RGlua2Vsc2LDvGhsPC9uYW1lPjwvcnRlcHQ+CiAgICA8cnRlcHQgbGF0PSI0OS40NTIxIiBsb249IjExLjA3NjciPjxuYW1lPk7DvHJuYmVyZzwvbmFtZT48L3J0ZXB0PgogICAgPCEtLSBUYWcgNDogTsO8cm5iZXJnIC0gUGlsc2VuIC0tPgogICAgPHJ0ZXB0IGxhdD0iNDkuNzQzNSIgbG9uPSIxMS41MTU1Ij48bmFtZT5Qb3R0ZW5zdGVpbjwvbmFtZT48L3J0ZXB0PgogICAgPHJ0ZXB0IGxhdD0iNDkuOTMzMyIgbG9uPSIxMi4zODMzIj48bmFtZT5XZWlkZW4gaW4gZGVyIE9iZXJwZmFsejwvbmFtZT48L3J0ZXB0PgogICAgPHJ0ZXB0IGxhdD0iNDkuODUwMCIgbG9uPSIxMi45MDAwIj48bmFtZT5Cw6RybmF1IEdyZW56w7xiZXJnYW5nPC9uYW1lPjwvcnRlcHQ+CiAgICA8cnRlcHQgbGF0PSI0OS43NDc1IiBsb249IjEzLjM3NzYiPjxuYW1lPlBpbHNlbjwvbmFtZT48L3J0ZXB0PgogICAgPCEtLSBUYWcgNTogUGlsc2VuIC0gQnLDvG5uIC0tPgogICAgPHJ0ZXB0IGxhdD0iNDkuNTkzOCIgbG9uPSIxMy43OTI4Ij48bmFtZT5Qw61zZWs8L25hbWU+PC9ydGVwdD4KICAgIDxydGVwdCBsYXQ9IjQ5LjE5NDciIGxvbj0iMTUuMzQ5MCI+PG5hbWU+VGVsxI08L25hbWU+PC9ydGVwdD4KICAgIDxydGVwdCBsYXQ9IjQ5LjIwMDYiIGxvbj0iMTYuNjA4MiI+PG5hbWU+QnLDvG5uPC9uYW1lPjwvcnRlcHQ+CiAgICA8IS0tIFRhZyA2OiBCcsO8bm4gLSBLcmFrYXUgLS0+CiAgICA8cnRlcHQgbGF0PSI0OS40NTAwIiBsb249IjE3LjkwODMiPjxuYW1lPlJvxb5ub3YgcG9kIFJhZGhvxaF0xJttPC9uYW1lPjwvcnRlcHQ+CiAgICA8cnRlcHQgbGF0PSI0OS42MjI2IiBsb249IjE4Ljg1MDMiPjxuYW1lPkNpZXN6eW48L25hbWU+PC9ydGVwdD4KICAgIDxydGVwdCBsYXQ9IjQ5Ljg1MDAiIGxvbj0iMTkuNTUwMCI+PG5hbWU+V2Fkb3dpY2U8L25hbWU+PC9ydGVwdD4KICAgIDxydGVwdCBsYXQ9IjUwLjA2NDciIGxvbj0iMTkuOTQ1MCI+PG5hbWU+S3Jha2F1PC9uYW1lPjwvcnRlcHQ+CiAgICA8IS0tIFRhZyA3OiBLcmFrYXUgLSBEYW56aWcgdmlhIE1hcmllbmJ1cmcgLS0+CiAgICA8cnRlcHQgbGF0PSI1Mi4zMjAwIiBsb249IjIwLjUwMDAiPjxuYW1lPlDFgm/FhHNrPC9uYW1lPjwvcnRlcHQ+CiAgICA8cnRlcHQgbGF0PSI1My44OTczIiBsb249IjE5LjAyNjciPjxuYW1lPk1hcmllbmJ1cmc8L25hbWU+PC9ydGVwdD4KICAgIDxydGVwdCBsYXQ9IjU0LjM1MjAiIGxvbj0iMTguNjQ2NiI+PG5hbWU+RGFuemlnPC9uYW1lPjwvcnRlcHQ+CiAgICA8IS0tIFRhZyA4OiBEYW56aWcgUnVoZXRhZyAtLT4KICAgIDxydGVwdCBsYXQ9IjU0LjQ0MTMiIGxvbj0iMTguNTYwMSI+PG5hbWU+U29wb3Q8L25hbWU+PC9ydGVwdD4KICAgIDxydGVwdCBsYXQ9IjU0LjM1MjAiIGxvbj0iMTguNjQ2NiI+PG5hbWU+RGFuemlnIFLDvGNra2VocjwvbmFtZT48L3J0ZXB0PgogICAgPCEtLSBUYWcgOTogRGFuemlnIC0gS29sYmVyZyAtLT4KICAgIDxydGVwdCBsYXQ9IjU0LjU4MDAiIGxvbj0iMTcuNTMwMCI+PG5hbWU+TGViYTwvbmFtZT48L3J0ZXB0PgogICAgPHJ0ZXB0IGxhdD0iNTQuNDQwMCIgbG9uPSIxNi41MTAwIj48bmFtZT5Vc3RrYTwvbmFtZT48L3J0ZXB0PgogICAgPHJ0ZXB0IGxhdD0iNTQuMTc2NCIgbG9uPSIxNS41NzkxIj48bmFtZT5Lb2xiZXJnPC9uYW1lPjwvcnRlcHQ+CiAgICA8IS0tIFRhZyAxMDogS29sYmVyZyAtIFN0ZXR0aW4gLS0+CiAgICA8cnRlcHQgbGF0PSI1NC4xOTAwIiBsb249IjE0LjcwMDAiPjxuYW1lPkthbWllxYQgUG9tb3Jza2k8L25hbWU+PC9ydGVwdD4KICAgIDxydGVwdCBsYXQ9IjUzLjk2MDAiIGxvbj0iMTQuNDEwMCI+PG5hbWU+xZp3aW5vdWrFm2NpZTwvbmFtZT48L3J0ZXB0PgogICAgPHJ0ZXB0IGxhdD0iNTMuNDI4NSIgbG9uPSIxNC41NTI4Ij48bmFtZT5TdGV0dGluPC9uYW1lPjwvcnRlcHQ+CiAgICA8IS0tIFRhZyAxMTogU3RldHRpbiAtIEJlcmxpbiAtLT4KICAgIDxydGVwdCBsYXQ9IjUzLjE1NTkiIGxvbj0iMTMuOTkzMCI+PG5hbWU+UHJlbnpsYXU8L25hbWU+PC9ydGVwdD4KICAgIDxydGVwdCBsYXQ9IjUyLjgyMDAiIGxvbj0iMTMuNjUwMCI+PG5hbWU+RWJlcnN3YWxkZTwvbmFtZT48L3J0ZXB0PgogICAgPHJ0ZXB0IGxhdD0iNTIuNTIwMCIgbG9uPSIxMy40MDUwIj48bmFtZT5CZXJsaW48L25hbWU+PC9ydGVwdD4KICAgIDwhLS0gVGFnIDEyOiBCZXJsaW4gLSBIYW5ub3ZlciAtLT4KICAgIDxydGVwdCBsYXQ9IjUyLjEyNzciIGxvbj0iMTEuNjI5MiI+PG5hbWU+TWFnZGVidXJnPC9uYW1lPjwvcnRlcHQ+CiAgICA8cnRlcHQgbGF0PSI1MS45ODAwIiBsb249IjEwLjQzMDAiPjxuYW1lPlF1ZWRsaW5idXJnPC9uYW1lPjwvcnRlcHQ+CiAgICA8cnRlcHQgbGF0PSI1Mi4wOTAwIiBsb249IjkuOTMwMCI+PG5hbWU+SGlsZGVzaGVpbTwvbmFtZT48L3J0ZXB0PgogICAgPHJ0ZXB0IGxhdD0iNTIuMzc1OSIgbG9uPSI5LjczMjAiPjxuYW1lPkhhbm5vdmVyPC9uYW1lPjwvcnRlcHQ+CiAgICA8IS0tIFRhZyAxMzogSGFubm92ZXIgLSBCaWVsZWZlbGQgLS0+CiAgICA8cnRlcHQgbGF0PSI1Mi4xMDYwIiBsb249IjguNjUxMCI+PG5hbWU+RGV0bW9sZDwvbmFtZT48L3J0ZXB0PgogICAgPHJ0ZXB0IGxhdD0iNTEuOTY0NyIgbG9uPSI4LjkwMjIiPjxuYW1lPkV4dGVybnN0ZWluZTwvbmFtZT48L3J0ZXB0PgogICAgPHJ0ZXB0IGxhdD0iNTIuMDMwMiIgbG9uPSI4LjUzMjUiPjxuYW1lPkJpZWxlZmVsZDwvbmFtZT48L3J0ZXB0PgogICAgPCEtLSBUYWcgMTQ6IEJpZWxlZmVsZCAtIErDvGNoZW4gLS0+CiAgICA8cnRlcHQgbGF0PSI1MS45NjE3IiBsb249IjcuNjI1NyI+PG5hbWU+TcO8bnN0ZXI8L25hbWU+PC9ydGVwdD4KICAgIDxydGVwdCBsYXQ9IjUxLjYzNzIiIGxvbj0iNi44NTk3Ij48bmFtZT5XZXNlbDwvbmFtZT48L3J0ZXB0PgogICAgPHJ0ZXB0IGxhdD0iNTEuMjEwMCIgbG9uPSI2LjU0MDAiPjxuYW1lPk3Dtm5jaGVuZ2xhZGJhY2g8L25hbWU+PC9ydGVwdD4KICAgIDxydGVwdCBsYXQ9IjUxLjEwMjUiIGxvbj0iNi41MTMzIj48bmFtZT5Kw7xjaGVuIFpJRUw8L25hbWU+PC9ydGVwdD4KICA8L3J0ZT4KCjwvZ3B4Pgo=';
+  var binary = atob(b64);
+  var bytes = new Uint8Array(binary.length);
+  for (var i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  var blob = new Blob([bytes], {type: 'application/gpx+xml'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'motorradtour_14tage_juchen_ostsee.gpx';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// Open first etappe on load
+document.addEventListener('DOMContentLoaded', function() {
+  var first = document.querySelector('.etappe');
+  if (first) first.classList.add('open');
+});
+</script>
+</body>
+</html>
